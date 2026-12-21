@@ -40,7 +40,11 @@ Each pair of bars compares fixed settings with settings chosen by validation on 
 
 ## 5. How sensitive is calibration to the readings chosen?
 
-These comparisons start with measurements from one GPU and evaluate estimates for two GPUs. For calibration, choose one of three readings at each of five prompt lengths. Each dot gives the median error and the line spans the full range across all 243 choices. Direct scaling uses no local readings, so it gives one value.
+These comparisons start with measurements from one GPU and evaluate estimates for two GPUs. For calibration, choose one of three readings at each of five prompt lengths. Each dot gives the median error and the line spans the full range across all 243 choices. Direct scaling doubles the one-GPU estimate without local readings, so it gives one value.
+
+- **One power factor** applies the same multiplier to both doubled phase estimates.
+- The **two local powers** model estimates a constant wattage for each phase from the five two-GPU totals and phase durations alone.
+- With **two fitted factors**, we scale each doubled phase estimate separately, then divide the corrected total using the original phase share.
 
 ![Horizontal ranges show how much prediction error varies when the readings used to calibrate a two-GPU estimate change.](05-gpu-transfer.svg)
 

@@ -1,5 +1,7 @@
 """Run an isolated CPU reproduction without reading any saved predictions."""
 import argparse
+from collections import Counter
+import csv
 import hashlib
 import importlib.metadata as md
 import json
@@ -114,6 +116,16 @@ def main():
         if args.mode=='full':
             run('reproduce.py')
             run('tables.py')
+            with (work / "tables/verification.csv").open(encoding="utf-8", newline="") as fp:
+                checks = list(csv.DictReader(fp))
+            counts = Counter(r["table"] for r in checks)
+            keys = {(r["table"], r["row"], r["metric"]) for r in checks}
+            expected = {"I":12, "II":20, "III":18, "IV":24, "V":38, "VI":81, "VII":15}
+            if (counts != expected or len(keys) != 208
+                    or any(r["passed"] != "True" for r in checks)):
+                raise RuntimeError("Expected 208 distinct passing entries in tables/verification.csv")
+            record["table_checks"] = dict(counts)
+            record["numerical_checks_passed"] = len(keys)
             run('render.py','--analysis',work,'--out',work/'graphs')
             for ext in ('svg','pdf','png'):
                 if len(list((work/'graphs').glob('*.'+ext)))!=6:

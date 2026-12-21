@@ -168,7 +168,7 @@ def table_vi(metrics, jobs, routes, hybrids):
         ("Extra Trees, fixed", "extra_trees"),
         ("Independent kernel", "independent"),
         ("Separate contrast", "separate_contrast"),
-        ("Uncoupled, same kernels", "uncoupled"),
+        ("Uncoupled, fixed settings", "uncoupled"),
         ("Joint, fixed settings", "joint"),
     ]:
         if key == "mean_correction":
@@ -187,15 +187,18 @@ def table_vi(metrics, jobs, routes, hybrids):
         rows.append((label, call_total, call_share, agg.at[key, "job_mape_pct"],
                      job_share, agg.at[key, "aggregate_error_pct"]))
 
-    cv = result("balanced_predictions").query("method == 'balanced'")
-    cv_calls = cv.loc[cv.study.eq("calls")]
-    cv_jobs = cv.loc[cv.study.eq("jobs")].set_index("key", verify_integrity=True)
+    predictions = result("balanced_predictions")
     truth = jobs.set_index("key", verify_integrity=True).joules
-    assert set(cv_jobs.index) == set(truth.index)
-    # Compute the error of the sum after pooling the held-out jobs.
-    sum_error = 100 * abs(cv_jobs.estimate_J.sum() / truth.sum() - 1)
-    rows.append(("Joint tuning", cv_calls.mape.mean(), cv_calls.share_pp.mean(),
-                 cv_jobs.mape.mean(), cv_jobs.share_pp.mean(), sum_error))
+    for label, name in [("Uncoupled, joint settings", "matched_uncoupled"), ("Joint tuning", "balanced")]:
+        cv = predictions.loc[predictions.method.eq(name)]
+        cv_calls = cv.loc[cv.study.eq("calls")]
+        cv_jobs = cv.loc[cv.study.eq("jobs")].set_index("key", verify_integrity=True)
+        assert set(cv_jobs.index) == set(truth.index) and cv_jobs.share_pp.count() == 378
+        assert cv_calls.key.nunique() == len(cv_calls) == cv_calls.share_pp.count() == 297
+        # Pool the held-out job predictions before measuring the absolute error.
+        sum_error = 100 * abs(cv_jobs.estimate_J.sum() / truth.sum() - 1)
+        rows.append((label, cv_calls.mape.mean(), cv_calls.share_pp.mean(),
+                     cv_jobs.mape.mean(), cv_jobs.share_pp.mean(), sum_error))
     ml = result("likelihood_results").set_index("model").loc["marginal_likelihood"]
     rows.append(("Marginal likelihood", ml.total_mape_pct, ml.share_mae_pp, None, None, None))
     separate = hybrids.loc[hybrids.selection.eq("trace")].set_index("method").loc["separate_cv"]
@@ -315,6 +318,7 @@ REFERENCE = {
         7.49 2.16 1.501 0.373 0.10
         6.21 2.01 1.495 0.366 0.15
         5.85 1.82 1.489 0.398 0.12
+        3.49 2.09 1.466 0.373 0.15
         3.12 2.83 1.467 0.360 0.13
         2.69 2.63 - - -
         2.33 2.83 - - -

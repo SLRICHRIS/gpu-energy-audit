@@ -6,6 +6,8 @@ A server may log the energy for an entire request and the time it took to produc
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SLRICHRIS/gpu-energy-audit/blob/main/notebooks/GPU_Energy_Audit.ipynb) &nbsp; [Browse the six graphs](graphs/README.md) &nbsp; · &nbsp; [Inspect the data](data/README.md) &nbsp; · &nbsp; [Find a check](analysis/README.md)
 
+**Run all 208 numerical checks** by opening the notebook in Colab and choosing **Runtime → Run all**. The notebook defaults to **full** mode. Step 6 shows how many entries passed in each table. The final cell offers a ZIP with the calculations and graphs.
+
 ## Choose a starting point
 
 | I want to… | Start here |
@@ -38,7 +40,7 @@ On Windows PowerShell, replace the activation command with `.\.venv\Scripts\Acti
 python reproduce.py --mode full --out runs/my-test
 ```
 
-This includes the quick checks, fits the comparison models, repeats the sampling tests, and produces seven numerical tables and six graphs. It checks 203 numerical entries at their reported precision. Reference values are used only for checking the outputs. The training code starts from measurement files.
+This includes the quick checks, fits the comparison models, repeats the sampling tests, and produces seven numerical tables and six graphs. It checks all 208 numerical entries at their reported precision. Reference values are used only for checking the outputs. The training code starts from measurement files.
 
 Omit `--out` to create a fresh folder automatically. Existing output folders are protected. Each run includes the inputs and scripts it used. If a check fails, inspect `run.log` and the last completed step in `run.json` before trying again.
 
@@ -56,7 +58,13 @@ Omit `--out` to create a fresh folder automatically. Existing output folders are
 
 The quick run produces the `quick/` files and run records. The other outputs require a full run.
 
-**A worked check.** Open `quick/jobs.csv`. Add the measured joules, then add the predicted joules separately. Divide each sum by 3,600,000 to obtain kilowatt-hours. The absolute difference between the sums, divided by the measured sum and multiplied by 100, is the aggregate percentage error. Individual errors can cancel in the sum.
+### Check a row in Table VI
+
+Open `tables/table6.csv` and find **Uncoupled, joint settings**. This control keeps the settings selected for the joint fit and removes the link between total energy and the phase split. Its five entries cover total and share errors for calls and jobs, plus the error in the sum across 500 jobs. Filter `tables/verification.csv` by the same row name to see the calculations before rounding. [Follow the calculation](analysis/README.md#table-vi).
+
+### Check the combined energy
+
+Open `quick/jobs.csv`. Add the measured joules, then add the predicted joules separately. Divide each sum by 3,600,000 to obtain kilowatt-hours. The absolute difference between the sums, divided by the measured sum and multiplied by 100, is the aggregate percentage error. Individual errors can cancel in the sum.
 
 ## What the measurements cover
 
