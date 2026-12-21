@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+runs/
+energy_audit_*/
+.env
+.env.*
+.DS_Store
+*.tex
+*.aux
+*.log
+*.out
+*.bib
